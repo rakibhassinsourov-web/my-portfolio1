@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Express - Online Shopping</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #222;
+        }
+
+        /* AliExpress Official Header */
+        header {
+            background: #ff4747;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(255, 71, 71, 0.2);
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .logo span { font-weight: 300; }
+
+        .header-selectors {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .header-selectors select {
+            background: transparent;
+            color: #fff;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+        .header-selectors select option { color: #333; }
+
+        /* Search Bar */
+        .search-box {
+            flex: 1;
+            max-width: 500px;
+            display: flex;
+            background: #fff;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-box button {
+            background: #1e1e1e;
+            border: none;
+            padding: 0 22px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .bag-btn {
+            background: #fff;
+            color: #ff4747;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .bag-btn:hover { transform: scale(1.05); }
+
+        .bag-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: #1e1e1e;
+            color: #fff;
+            font-size: 10px;
+            font-weight: bold;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Container */
+        .main-wrapper {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* Category Filter Bar */
+        .category-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .category-bar::-webkit-scrollbar { display: none; }
+        .cat-tag {
+            background: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .cat-tag:hover, .cat-tag.active {
+            background: #ff4747;
+            color: #fff;
+            border-color: #ff4747;
+        }
+
+        .section-heading {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e1e1e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-heading i { color: #ff4747; }
+
+        /* Product Grid (AliExpress Choice Style) */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        @media(min-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #eee;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .img-box {
+            width: 100%;
+            height: 170px;
+            background: #fafafa;
+            position: relative;
+        }
+        .img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge-choice {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: #ff4747;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .card-body { padding: 12px; }
+
+        .prod-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            height: 36px;
+        }
+
+        .prod-meta {
+            font-size: 11px;
+            color: #777;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .price-stock {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ff4747;
+        }
+
+        .stock-tag {
+            font-size: 10px;
+            background: #e6f4ea;
+            color: #137333;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .card-btn-row {
+            display: flex;
+            gap: 6px;
+            padding: 0 12px 12px 12px;
+        }
+
+        .btn-details, .btn-order-now {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        .btn-details { background: #f1f1f1; color: #333; }
+        .btn-details:hover { background: #e0e0e0; }
+
+        .btn-order-now { background: #ff4747; color: #fff; }
+        .btn-order-now:hover { background: #e03e3e; }
+
+        /* Express Checkout Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 15px;
+        }
+
+        .modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 500px;
+            padding: 24px;
+            border-radius: 16px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e1e1e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 4px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            background: #fafafa;
+            transition: 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #ff4747;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 71, 71, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #ff4747, #ff6b6b);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(255, 71, 71, 0.3);
+        }
+        .btn-primary:hover { opacity: 0.9; }
+
+        .btn-secondary {
+            width: 100%;
+            background: #f1f1f1;
+            color: #333;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+    </style>
+</head>
+<body>
+
+    <!-- Main Header -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo"><i class="fa-solid fa-earth-americas"></i> Global <span>Express</span></a>
+            
+            <div class="header-selectors">
+                <select id="countrySelector">
+                    <option value="Bangladesh">Bangladesh</option>
+                    <option value="India">India</option>
+                    <option value="Pakistan">Pakistan</option>
+                </select>
+                <span style="color:#fff; font-size:11px;">| EN</span>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search global products..." onkeyup="handleSearch()">
+                <button><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- Bag Button -->
+            <div class="header-actions">
+                <button class="bag-btn" onclick="openPendingOrdersModal()" title="Pending Orders Bag">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="bag-badge" id="bagBadge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        
+        <!-- Dynamic Category Filter Bar -->
+        <div class="category-bar" id="categoryBar">
+            <div class="cat-tag active" onclick="filterCategory('All', this)">All Items</div>
+            <div class="cat-tag" onclick="filterCategory('Smartwatch', this)">Smartwatches</div>
+            <div class="cat-tag" onclick="filterCategory('T-Shirt', this)">T-Shirts</div>
+            <div class="cat-tag" onclick="filterCategory('Pant', this)">Pants</div>
+            <div class="cat-tag" onclick="filterCategory('Shoe', this)">Shoes</div>
+        </div>
+
+        <div class="section-heading">
+            <i class="fa-solid fa-bolt"></i> Trending Global Choice Imports
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid">
+            <!-- Dynamically Loaded -->
+        </div>
+    </div>
+
+    <!-- Express Checkout Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-card">
+            <h3><i class="fa-solid fa-circle-check" style="color:#ff4747;"></i> Global Express Checkout</h3>
+            
+            <div id="orderProductSummary" style="background:#fff9f9; padding:10px; border-radius:8px; font-size:12px; margin-bottom:12px; border:1px solid #ffdcdc;">
+                <!-- Product summary -->
+            </div>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="custName" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" id="custPhone" placeholder="017XXXXXXXX">
+            </div>
+
+            <!-- Full Bangladesh Location Tree -->
+            <div class="form-group">
+                <label>Select Division</label>
+                <select id="divSelect" onchange="loadDistricts()">
+                    <option value="">-- Choose Division --</option>
+                    <option value="Dhaka">Dhaka Division</option>
+                    <option value="Chattogram">Chattogram Division</option>
+                    <option value="Rajshahi">Rajshahi Division</option>
+                    <option value="Khulna">Khulna Division</option>
+                    <option value="Sylhet">Sylhet Division</option>
+                    <option value="Barishal">Barishal Division</option>
+                    <option value="Rangpur">Rangpur Division</option>
+                    <option value="Mymensingh">Mymensingh Division</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="distBox" style="display:none;">
+                <label>Select District</label>
+                <select id="distSelect" onchange="loadThanas()">
+                    <option value="">-- Choose District --</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="thanaBox" style="display:none;">
+                <label>Select Thana / Upazila</label>
+                <select id="thanaSelect" onchange="loadMarkets()">
+                    <option value="">-- Choose Thana --</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="marketBox" style="display:none;">
+                <label>Select Market / Village / Area</label>
+                <select id="marketSelect" onchange="calculateDeliveryCharge()">
+                    <option value="">-- Choose Area/Market --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Detailed House/Road/Village Address</label>
+                <input type="text" id="custDetailedAddr" placeholder="House no, Road no, Village name">
+            </div>
+
+            <div class="form-group">
+                <label id="variantLabel">Size / Variant</label>
+                <select id="orderVariant">
+                    <option value="Standard">Standard Edition</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="payMethod" onchange="togglePayInputs()">
+                    <option value="COD">Cash on Delivery (Full COD)</option>
+                    <option value="Advance">20% Advance via bKash/Nagad</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="advanceInputDiv" style="display:none;">
+                <label style="color:#ff4747; font-weight:700;">bKash/Nagad Personal: 01800000000 (Send 20% & Enter TrxID)</label>
+                <input type="text" id="trxInput" placeholder="Sender Number & TrxID">
+            </div>
+
+            <!-- Cost Breakdown -->
+            <div id="billCalculationBox" style="background:#f4f5f7; padding:10px; border-radius:8px; font-size:12px; margin-bottom:12px; border:1px solid #e0e0e0;">
+                <b>Order Cost Breakdown:</b><br>
+                Product Price: ৳<span id="billPrice">0</span><br>
+                Shipping/Delivery Charge: ৳<span id="billDelivery">60</span><br>
+                <hr style="margin:4px 0; border:0; border-top:1px solid #ddd;">
+                <b style="color:#ff4747; font-size:14px;">Total Payable Amount: ৳<span id="billTotal">0</span></b>
+            </div>
+
+            <button class="btn-primary" onclick="submitFinalOrder()">Confirm & Place Order</button>
+            <button class="btn-secondary" onclick="closeModal('orderModal')">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Pending Orders Modal -->
+    <div class="modal-overlay" id="pendingOrdersModal">
+        <div class="modal-card">
+            <h3><i class="fa-solid fa-bag-shopping" style="color:#ff4747;"></i> Pending Orders Bag</h3>
+            <div id="pendingOrdersContainer" style="max-height: 250px; overflow-y: auto; margin-bottom: 12px;"></div>
+            <button class="btn-secondary" onclick="closeModal('pendingOrdersModal')">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Default Database Setup (Linked with Admin Additions)
+        if (!localStorage.getItem('global_products')) {
+            const defaultProducts = [
+                { id: 1, title: 'Global Ultra Smart Watch Series 8 Amoled Display', price: 1750, stock: 20, quality: 'Original AAA+', variants: 'Black, Silver, Orange', category: 'Smartwatch', badge: 'Global Choice', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400' },
+                { id: 2, title: 'Premium Cotton Casual T-Shirt for Men', price: 650, stock: 40, quality: 'Export Quality', variants: 'M, L, XL, XXL, XXXL', category: 'T-Shirt', badge: 'Best Seller', image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=400' },
+                { id: 3, title: 'Stylish Denim Jeans Pant for Men', price: 1250, stock: 25, quality: 'Original Denim', variants: '28, 30, 32, 34, 36', category: 'Pant', badge: 'Hot Deal', image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=400' },
+                { id: 4, title: 'Running Sports Comfortable Sneaker Shoe', price: 1690, stock: 15, quality: 'Imported', variants: '40, 41, 42, 43, 44', category: 'Shoe', badge: 'Choice', image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400' }
+            ];
+            localStorage.setItem('global_products', JSON.stringify(defaultProducts));
+        }
+
+        if (!localStorage.getItem('global_orders')) {
+            localStorage.setItem('global_orders', JSON.stringify([]));
+        }
+
+        let currentActiveCategory = 'All';
+        let selectedProductForOrder = null;
+
+        function renderProducts(listToRender = null) {
+            let products = listToRender || JSON.parse(localStorage.getItem('global_products'));
+            let grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+
+            updateCategoryBar(products);
+
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:#777; padding:30px; font-size:13px;">No items found!</p>';
+                return;
+            }
+
+            products.forEach(p => {
+                let card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="img-box">
+                            <span class="badge-choice">${p.badge || 'Global'}</span>
+                            <img src="${p.image}" alt="Product" onerror="this.src='https://via.placeholder.com/300?text=Item'">
+                        </div>
+                        <div class="card-body">
+                            <div class="prod-title">${p.title}</div>
+                            <div class="prod-meta">
+                                <span>${p.quality}</span>
+                                <span>Sizes: ${p.variants}</span>
+                            </div>
+                            <div class="price-stock">
+                                <div class="price">৳ ${p.price}</div>
+                                <div class="stock-tag">Stock: ${p.stock}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-btn-row">
+                        <button class="btn-details" onclick="viewDetails(${p.id})">Details</button>
+                        <button class="btn-order-now" onclick="openOrderModal(${p.id})">Buy Now</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            updateBagBadge();
+        }
+
+        function updateCategoryBar(products) {
+            let catBar = document.getElementById('categoryBar');
+            let categories = ['All', ...new Set(products.map(p => p.category))];
+            
+            let html = '';
+            categories.forEach(cat => {
+                let activeClass = (currentActiveCategory === cat) ? 'active' : '';
+                html += `<div class="cat-tag ${activeClass}" onclick="filterCategory('${cat}', this)">${cat}</div>`;
+            });
+            catBar.innerHTML = html;
+        }
+
+        function handleSearch() {
+            let query = document.getElementById('searchInput').value.toLowerCase();
+            let products = JSON.parse(localStorage.getItem('global_products'));
+            let filtered = products.filter(p => 
+                (p.title.toLowerCase().includes(query) || p.category.toLowerCase().includes(query)) &&
+                (currentActiveCategory === 'All' || p.category === currentActiveCategory)
+            );
+            renderProducts(filtered);
+        }
+
+        function filterCategory(cat, element) {
+            currentActiveCategory = cat;
+            document.querySelectorAll('.cat-tag').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+
+            let products = JSON.parse(localStorage.getItem('global_products'));
+            if(cat === 'All') {
+                renderProducts(products);
+            } else {
+                let filtered = products.filter(p => p.category === cat);
+                renderProducts(filtered);
+            }
+        }
+
+        function viewDetails(id) {
+            let products = JSON.parse(localStorage.getItem('global_products'));
+            let p = products.find(x => x.id === id);
+            if(p) {
+                alert(`[Global Product Specification]\n\nTitle: ${p.title}\nPrice: ৳${p.price}\nStock: ${p.stock} Pcs\nQuality: ${p.quality}\nCategory: ${p.category}\nAvailable Sizes/Variants: ${p.variants}`);
+            }
+        }
+
+        // Bangladesh Location Database
+        const locationData = {
+            "Dhaka": {
+                "Dhaka": { "Gulshan": ["Gulshan-1", "Gulshan-2", "Niketan"], "Dhanmondi": ["Road 27", "Jigatola", "Shankar"], "Mirpur": ["Mirpur-10", "Mirpur-1", "Pallabi"], "Tejgaon": ["Kawran Bazar", "Nakhalpara"] },
+                "Gazipur": { "Tongi": ["Station Road", "Millgate", "Cheragali"], "Gazipur Sadar": ["Chourasta", "Board Bazar", "Joydebpur"] },
+                "Narayanganj": { "Narayanganj Sadar": ["Chashara", "Mandal Para"], "Bandar": ["Nabiganj", "Bandar Bazar"] },
+                "Tangail": { "Tangail Sadar": ["New Market", "Paikpara"], "Sakhipur": ["Sakhipur Bazar", "Kachabazar"] }
+            },
+            "Chattogram": {
+                "Chattogram": { "Kotwali": ["New Market", "Anderkilla", "Reazuddin Bazar"], "Pahartali": ["AK Khan", "Nasirabad"], "Double Mooring": ["Agrabad", "Pathantooly"] },
+                "Cox's Bazar": { "Cox's Bazar Sadar": ["Kolatoli", "Sugandha Beach", "Bazar Para"], "Teknaf": ["Teknaf Bazar", "Hnila"] }
+            },
+            "Rajshahi": {
+                "Naogaon": { "Niamatpur": ["Niamatpur Bazar", "Bhawanipur", "Sadipur"], "Naogaon Sadar": ["Naogaon Town", "Chachra"] },
+                "Rajshahi": { "Boalia": ["Shaheb Bazar", "Ghoramara", "Laxmipur"], "Motihar": ["Talaimari", "Binodpur"] }
+            },
+            "Khulna": {
+                "Khulna": { "Sonadanga": ["Boyra", "Nirala", "Muzgunni"] }
+            },
+            "Sylhet": { "Sylhet": { "Kotwali": ["Zindabazar", "Amberkhana", "Upashahar"] } },
+            "Barishal": { "Barishal": { "Barishal Sadar": ["Sadar Road", "Rupatali"] } },
+            "Rangpur": { "Rangpur": { "Rangpur Sadar": ["Jahaj Company More", "Station Road"] } },
+            "Mymensingh": { "Mymensingh": { "Mymensingh Sadar": ["Ganginar Par", "Town Hall"] } }
+        };
+
+        function loadDistricts() {
+            let div = document.getElementById('divSelect').value;
+            let distSelect = document.getElementById('distSelect');
+            distSelect.innerHTML = '<option value="">-- Choose District --</option>';
+            
+            document.getElementById('distBox').style.display = div ? 'block' : 'none';
+            document.getElementById('thanaBox').style.display = 'none';
+            document.getElementById('marketBox').style.display = 'none';
+
+            if(div && locationData[div]) {
+                Object.keys(locationData[div]).forEach(dist => {
+                    let opt = document.createElement('option');
+                    opt.value = dist;
+                    opt.innerText = dist;
+                    distSelect.appendChild(opt);
+                });
+            }
+            calculateDeliveryCharge();
+        }
+
+        function loadThanas() {
+            let div = document.getElementById('divSelect').value;
+            let dist = document.getElementById('distSelect').value;
+            let thanaSelect = document.getElementById('thanaSelect');
+            thanaSelect.innerHTML = '<option value="">-- Choose Thana --</option>';
+
+            document.getElementById('thanaBox').style.display = dist ? 'block' : 'none';
+            document.getElementById('marketBox').style.display = 'none';
+
+            if(div && dist && locationData[div][dist]) {
+                Object.keys(locationData[div][dist]).forEach(thana => {
+                    let opt = document.createElement('option');
+                    opt.value = thana;
+                    opt.innerText = thana;
+                    thanaSelect.appendChild(opt);
+                });
+            }
+            calculateDeliveryCharge();
+        }
+
+        function loadMarkets() {
+            let div = document.getElementById('divSelect').value;
+            let dist = document.getElementById('distSelect').value;
+            let thana = document.getElementById('thanaSelect').value;
+            let marketSelect = document.getElementById('marketSelect');
+            marketSelect.innerHTML = '<option value="">-- Choose Area/Market --</option>';
+
+            document.getElementById('marketBox').style.display = thana ? 'block' : 'none';
+
+            if(div && dist && thana && locationData[div][dist][thana]) {
+                locationData[div][dist][thana].forEach(market => {
+                    let opt = document.createElement('option');
+                    opt.value = market;
+                    opt.innerText = market;
+                    marketSelect.appendChild(opt);
+                });
+            }
+            calculateDeliveryCharge();
+        }
+
+        function calculateDeliveryCharge() {
+            let div = document.getElementById('divSelect').value;
+            let deliveryFee = (div === 'Dhaka') ? 60 : 120;
+            
+            if(selectedProductForOrder) {
+                let price = selectedProductForOrder.price;
+                let total = price + deliveryFee;
+                document.getElementById('billPrice').innerText = price;
+                document.getElementById('billDelivery').innerText = deliveryFee;
+                document.getElementById('billTotal').innerText = total;
+            }
+        }
+
+        function openOrderModal(id) {
+            let products = JSON.parse(localStorage.getItem('global_products'));
+            selectedProductForOrder = products.find(x => x.id === id);
+            if(!selectedProductForOrder) return;
+
+            let varSelect = document.getElementById('orderVariant');
+            varSelect.innerHTML = '';
+            selectedProductForOrder.variants.split(',').forEach(v => {
+                let opt = document.createElement('option');
+                opt.value = v.trim();
+                opt.innerText = v.trim();
+                varSelect.appendChild(opt);
+            });
+
+            document.getElementById('variantLabel').innerText = `Select ${selectedProductForOrder.category} Size / Variant`;
+
+            document.getElementById('orderProductSummary').innerHTML = `
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <img src="${selectedProductForOrder.image}" style="width:50px; height:50px; object-fit:cover; border-radius:6px;">
+                    <div>
+                        <b>${selectedProductForOrder.title}</b><br>
+                        Price: ৳${selectedProductForOrder.price} | Category: ${selectedProductForOrder.category}
+                    </div>
+                </div>
+            `;
+
+            calculateDeliveryCharge();
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function togglePayInputs() {
+            let method = document.getElementById('payMethod').value;
+            document.getElementById('advanceInputDiv').style.display = (method === 'Advance') ? 'block' : 'none';
+        }
+
+        function submitFinalOrder() {
+            let name = document.getElementById('custName').value;
+            let phone = document.getElementById('custPhone').value;
+            let division = document.getElementById('divSelect').value;
+            let district = document.getElementById('distSelect').value;
+            let thana = document.getElementById('thanaSelect').value;
+            let market = document.getElementById('marketSelect').value;
+            let detailedAddr = document.getElementById('custDetailedAddr').value;
+            let variant = document.getElementById('orderVariant').value;
+            let payment = document.getElementById('payMethod').value;
+            let trx = document.getElementById('trxInput').value;
+
+            if(!name || !phone || !division || !district || !thana || !market) {
+                alert('Please fill in complete contact and location details up to Market/Area!');
+                return;
+            }
+
+            let deliveryFee = (division === 'Dhaka') ? 60 : 120;
+            let grandTotal = selectedProductForOrder.price + deliveryFee;
+            let fullLocation = `${market}, ${thana}, ${district}, ${division} [${detailedAddr}]`;
+
+            let orders = JSON.parse(localStorage.getItem('global_orders'));
+            let newOrder = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                location: fullLocation,
+                item: selectedProductForOrder.title,
+                color: variant,
+                total: grandTotal,
+                paymentStatus: payment === 'COD' ? 'Cash on Delivery' : '20% Advance Paid (Trx: ' + trx + ')',
+                status: 'Pending'
+            };
+
+            orders.push(newOrder);
+            localStorage.setItem('global_orders', JSON.stringify(orders));
+
+            let products = JSON.parse(localStorage.getItem('global_products'));
+            let idx = products.findIndex(p => p.id === selectedProductForOrder.id);
+            if(idx !== -1 && products[idx].stock > 0) {
+                products[idx].stock -= 1;
+                localStorage.setItem('global_products', JSON.stringify(products));
+            }
+
+            alert('Order successfully confirmed and sent to Pending Bag!');
+            closeModal('orderModal');
+            renderProducts();
+            updateBagBadge();
+        }
+
+        function updateBagBadge() {
+            let orders = JSON.parse(localStorage.getItem('global_orders'));
+            let pendingCount = orders.filter(o => o.status === 'Pending').length;
+            document.getElementById('bagBadge').innerText = pendingCount;
+        }
+
+        function openPendingOrdersModal() {
+            let orders = JSON.parse(localStorage.getItem('global_orders'));
+            let container = document.getElementById('pendingOrdersContainer');
+            container.innerHTML = '';
+
+            let pendingList = orders.filter(o => o.status === 'Pending');
+
+            if(pendingList.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#777; font-size:12px;">No pending orders in your bag.</p>';
+                document.getElementById('pendingOrdersModal').style.display = 'flex';
+                return;
+            }
+
+            let html = '';
+            pendingList.forEach(o => {
+                html += `
+                    <div style="background:#f9f9f9; padding:10px; border-radius:8px; margin-bottom:8px; border:1px solid #eee; font-size:12px;">
+                        <b>Product:</b> ${o.item}<br>
+                        <b>Variant/Size:</b> ${o.color} | <b style="color:#ff4747;">Total: ৳${o.total}</b><br>
+                        <b>Location:</b> ${o.location}<br>
+                        <b>Status:</b> <span style="background:#fff3cd; color:#856404; padding:2px 6px; border-radius:4px; font-weight:bold;">${o.status}</span>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            document.getElementById('pendingOrdersModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Initial Load
+        renderProducts();
+    </script>
+</body>
+</html>
